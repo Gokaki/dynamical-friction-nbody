@@ -4,11 +4,11 @@ This study follows one massive satellite particle moving through a sampled, self
 
 [Architecture and file/data flow](docs/architecture.md)
 
-I used the project to study how a physical model becomes initial conditions, an N-body calculation and a comparison plot. The implementation and later organisation used AI assistance. My wider work focuses on understanding the model, comparing choices and checking the outputs.
+I used the project to study how the physical model determines the initial conditions and the resulting orbit. The implementation and organisation used AI assistance; I compared model choices and inspected the outputs.
 
 ## Who this is for
 
-This is for readers comparing an N-body satellite orbit with an analytic dynamical-friction approximation. The practical need is to keep the sampled host, the radius definition and the reference model visible together: a difference between curves can reflect the model assumptions, the finite particle realisation or numerical settings.
+Use the saved example or run a small calculation to compare the satellite's N-body orbit with an analytic dynamical-friction approximation. Read the host-centred radius definition and reference assumptions alongside the curves: their difference depends on the sampled host and numerical settings as well as the physical model.
 
 ## Follow one calculation from inputs to plots
 
@@ -16,7 +16,7 @@ This is for readers comparing an N-body satellite orbit with an analytic dynamic
 2. Read [the model notes](docs/model.md), especially the host-centred radius and the circular-orbit closure used by the analytic comparison.
 3. Run the commands below into fresh directories. `scripts/run.py` creates the sampled host and satellite, integrates them, and writes `snapshots.dat`, `sat_orbit.dat` and `parameters.json`.
 4. Run `scripts/plot.py` on that directory to compare the stored radius with the analytic curve. Add its documented `--gifs` option to inspect velocity-coloured particle views. Plotting reads the saved files, so changing display choices does not require rerunning the simulation.
-5. For a new physical comparison, change the requested particle count, steps or snapshot stride and retain the earlier directory. Interpret a longer run with comparisons of timestep, particle number and softening; the included short result checks the software and output definitions.
+5. For another comparison, change particle count, steps or snapshot stride and choose a fresh directory.
 
 | Input | Reader action | Output |
 |---|---|---|
@@ -30,7 +30,7 @@ The existing animations are retained results from the small example:
 
 ![Velocity-coloured particles in the retained orbital-plane example](examples/short-check/view_topdown_speed.gif)
 
-Both animations have seven saved frames. The radius plot below covers only a small change over a short interval. It supports inspecting the data and comparison path; it does not demonstrate a converged long-term inspiral.
+Both animations have seven saved frames. Their corresponding radius plot appears below.
 
 ## Choices that make iteration inspectable
 
@@ -38,7 +38,6 @@ Separate simulation and plotting entry points let a reader revise a view using s
 
 The small-example views were revised because the initial markers were faint and labels overlapped. Larger markers, an oblique 3D camera, kpc tick labels and slower playback make the retained particle motion easier to inspect. The plotting changes preserved the theoretical numerical functions and radius-comparison image, as recorded in the preparation checks.
 
-My role was to use the project to understand the model, compare choices and inspect outputs, with AI assistance for implementation and organisation. The repository retains the actual simulation and analysis functions rather than replacing them with an illustrative mock calculation. Model assumptions and the recorded scope of verification remain below.
 
 ## Run a small example
 
@@ -46,13 +45,27 @@ Use Python with the packages in `requirements.txt`:
 
 ```sh
 python -m pip install -r requirements.txt
+python scripts/run.py --particles 64 --steps 24 --snapshot-stride 4 --output outputs/check-001 --dry-run
 python scripts/run.py --particles 64 --steps 24 --snapshot-stride 4 --output outputs/check-001
+python scripts/plot.py outputs/check-001 --output outputs/plots-001 --dry-run
 python scripts/plot.py outputs/check-001 --output outputs/plots-001
 ```
 
-Choose a fresh output directory for each command. The first command creates `snapshots.dat`, `sat_orbit.dat` and `parameters.json`. The second writes the radius comparison. Add `--gifs` for the velocity-coloured 3D and orbital-plane animations.
+Choose a fresh destination for each new calculation or set of plots. `run.py` writes `snapshots.dat`, `sat_orbit.dat` and `parameters.json`; `plot.py` writes the radius comparison. Add `--gifs` for the velocity-coloured 3D and orbital-plane animations.
 
-The short example checks the software and output path with a small particle count. Studying dynamical friction quantitatively requires longer runs and comparisons of particle number, timestep, softening and initial conditions.
+Use `--dry-run` to inspect the selected settings and output path first. The run preview reports the simulated duration in seconds, saved particle rows and particle pairs multiplied by integration steps. The last quantity helps compare requested work; actual elapsed time depends on the machine. The defaults limit that product to 10,000,000 and snapshot rows to 250,000. Reduce particle count or steps, increase the snapshot stride, or explicitly adjust `--max-pair-steps` and `--max-snapshot-rows` after inspecting the preview.
+
+To make a short animation from the saved run:
+
+```sh
+python scripts/plot.py outputs/check-001 --gifs --max-frames 20 --fps 3 --view-radius-kpc 220 --output outputs/views-001 --dry-run
+python scripts/plot.py outputs/check-001 --gifs --max-frames 20 --fps 3 --view-radius-kpc 220 --output outputs/views-001
+```
+
+`--max-frames` selects evenly spaced saved frames including the endpoints; `--fps` controls playback. The view radius is the half-width of each spatial axis, and particles outside that box are clipped. These settings change the view of the saved states. The PNG and GIFs are written with `plot_settings.json` in the new output directory.
+
+Before rendering, the plot entry checks saved parameters, row counts, finite values and times. With `--gifs`, it also checks every particle row and origin label. Errors identify the local file and, where applicable, its line. DAT inputs are limited to 64 MiB each and 250,000 input rows by default; use `--max-input-mib` and `--max-input-rows` to select explicit limits. Pillow keeps animation frames in memory, so start with a small frame limit when inspecting a large saved run.
+
 
 ## Recorded example and checks
 
@@ -60,7 +73,7 @@ The short example checks the software and output path with a small particle coun
 
 The saved [small example](examples/short-check/) has 64 host particles, one satellite, 24 steps and seven snapshots. The paired outputs are byte-identical to the original script run with those same reduced settings. Independent calculations from the saved snapshots give a maximum relative total-energy drift of `1.87e-9` and linear-momentum drift of `1.52e-15`. The orbit-file radius exactly matches the satellite distance from the host centre of mass recomputed from those snapshots.
 
-The GIFs and [numerical record](examples/short-check/validation.json) are retained alongside the data. These checks describe the short example.
+The GIFs and [numerical record](examples/short-check/validation.json) are saved alongside the data. For a quantitative long-term inspiral study, compare longer runs across particle counts, timesteps and softening lengths while keeping the initial-condition choices documented.
 
 ## Model
 
@@ -76,8 +89,9 @@ The original study configuration contains 6,500 host particles and 31,000 steps 
 - [`src/legacy_speed_views.py`](src/legacy_speed_views.py): earlier velocity-coloured spatial and orbital-plane views.
 - `scripts/`: bounded execution and plotting entry points.
 
-The English edition preserves the simulation and theoretical numerical expressions. It translates documentation and messages, wraps the paired simulation in a callable function, and uses exclusive output creation. The plotting entry point also makes small-example markers visible, slows playback and shows spatial tick labels in kpc. Its 3D view uses an oblique camera. The optional NFW legacy script remains a separate configuration.
+Run the CLI and saved-file checks with `python -m unittest discover -s tests -v`.
+
 
 ## Software
 
-Python and NumPy prepare and read the model data. [REBOUND](https://rebound.hanno-rein.de/) provides the N-body integrator; Matplotlib and Pillow produce plots and GIFs. Upstream software retains its authorship and licences. A licence for this project's own materials remains for the owner's publication review.
+Python and NumPy prepare and read the model data. [REBOUND](https://rebound.hanno-rein.de/) provides the N-body integrator; Matplotlib and Pillow produce plots and GIFs. Upstream software retains its authorship and licences. A licence for this project's own materials has not yet been selected.
