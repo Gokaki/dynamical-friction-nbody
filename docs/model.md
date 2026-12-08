@@ -34,6 +34,6 @@ It uses the analytic Plummer density and one-dimensional velocity dispersion, an
 
 This is a comparison model with a circular-orbit closure. Its assumptions differ from the evolving finite N-body realisation. The curve should be interpreted alongside the initial conditions, actual orbit and numerical settings.
 
-## English edition
+## Running the calculation
 
-The original numerical functions and configured physical values are retained. Long conversational comments were replaced with English mathematical descriptions. Output creation is exclusive, and the paired simulation's execution is behind a main guard so its functions can be imported without starting the original large run.
+Use `scripts/run.py` to select a small run and save its physical parameters. Importing `src/simulation.py` defines its functions; execution starts when the run entry point calls `run_simulation()`. Each run requires a fresh output directory.
