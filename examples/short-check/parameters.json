@@ -1,0 +1,14 @@
+{
+  "host_particles": 64,
+  "satellite_particles": 1,
+  "host_mass_msun": 1000000000000.0,
+  "satellite_mass_msun": 880000000.0,
+  "half_mass_radius_kpc": 90.0,
+  "satellite_initial_radius_kpc": 90.0,
+  "dt_seconds": 12000000000000.0,
+  "steps": 24,
+  "snapshot_stride": 4,
+  "softening_pc": 100.0,
+  "seed": 42,
+  "integrator": "leapfrog"
+}

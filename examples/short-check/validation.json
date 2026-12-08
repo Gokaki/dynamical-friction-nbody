@@ -1,0 +1,20 @@
+{
+  "host_particles": 64,
+  "satellite_particles": 1,
+  "steps": 24,
+  "snapshots": 7,
+  "time_seconds": [
+    0.0,
+    48000000000000.0,
+    96000000000000.0,
+    144000000000000.0,
+    192000000000000.0,
+    240000000000000.0,
+    288000000000000.0
+  ],
+  "relative_total_energy_drift_max": 1.869150882107788e-09,
+  "relative_total_linear_momentum_drift_max": 1.5223793378534164e-15,
+  "host_centred_radius_absolute_error_max_cm": 0.0,
+  "scope": "Short 64-host-particle output check, not a particle-number or timestep convergence study",
+  "original_output_comparison": "Byte-identical snapshots.dat and sat_orbit.dat for the same reduced original configuration"
+}
