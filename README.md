@@ -4,7 +4,7 @@ This study follows one massive satellite particle moving through a sampled, self
 
 [Architecture and file/data flow](docs/architecture.md)
 
-I used the project to study how the physical model determines the initial conditions and the resulting orbit. The implementation and organisation used AI assistance; I compared model choices and inspected the outputs.
+I used the project to study how the physical model determines the initial conditions and the resulting orbit. I defined the model comparisons, calculation workflow and result checks, and inspected the trajectories and plots. AI helps me write and check code, making it easier to test and revise those choices.
 
 ## Who this is for
 
